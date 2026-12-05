@@ -1,0 +1,6 @@
+# Estado, providers y caché locales de Terraform (contienen la clave SSH de la VM)
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+.cache/
