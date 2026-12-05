@@ -1,0 +1,14 @@
+**
+!src/
+!src/Pin.Api/
+!src/Pin.Api/**
+
+**/bin/
+**/obj/
+**/Properties/launchSettings.json
+**/.env
+**/.env.*
+**/.npmrc
+**/*.pem
+**/*.key
+**/*.pfx
