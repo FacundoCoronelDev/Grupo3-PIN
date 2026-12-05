@@ -15,16 +15,16 @@ defaults:
 
 jobs:
   validate:
-    name: Build, tests y validación del contenedor
+    name: Build, test, and verify container
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Obtener el código
+      - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Instalar el SDK de .NET 10
+      - name: Set up the .NET 10 SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
@@ -32,21 +32,21 @@ jobs:
           dotnet-version: '10.0.404'
           skip-lts-prepass: true
 
-      - name: Restaurar dependencias
+      - name: Restore dependencies
         run: |
           dotnet --version
           dotnet restore Grupo3.Pin.slnx
 
-      - name: Compilar en Release
+      - name: Build in Release
         run: dotnet build Grupo3.Pin.slnx --configuration Release --no-restore
 
-      - name: Ejecutar pruebas unitarias
+      - name: Run unit tests
         run: dotnet test tests/Pin.Api.UnitTests/Pin.Api.UnitTests.csproj --configuration Release --no-build
 
-      - name: Construir la imagen Docker
+      - name: Build the Docker image
         run: docker build --tag grupo3-pin-api:ci .
 
-      - name: Arrancar el contenedor y verificar GET /health
+      - name: Start the container and check GET /health
         run: |
           container_id=$(docker run --detach --publish 127.0.0.1::8080 grupo3-pin-api:ci)
           trap 'docker rm --force "$container_id" >/dev/null' EXIT
@@ -55,12 +55,12 @@ jobs:
           for attempt in {1..15}; do
             if status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
               --connect-timeout 1 --max-time 2 "$health_url") && [[ "$status" == 200 ]]; then
-              echo "GET /health devolvió HTTP $status en el intento $attempt."
+              echo "GET /health returned HTTP $status on attempt $attempt."
               exit 0
             fi
             sleep 1
           done
 
-          echo "::error::GET /health falló (HTTP ${status:-000})."
+          echo "::error::GET /health failed (HTTP ${status:-000})."
           docker logs "$container_id"
           exit 1

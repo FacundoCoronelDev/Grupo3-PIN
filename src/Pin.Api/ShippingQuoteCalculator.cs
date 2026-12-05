@@ -18,12 +18,12 @@ public static class ShippingQuoteCalculator
 
         if (request.WeightKg is <= 0 or > MaxWeightKg)
         {
-            errors["weightKg"] = [$"El peso debe ser mayor que 0 y menor o igual a {MaxWeightKg} kg."];
+            errors["weightKg"] = [$"Weight must be greater than 0 and no more than {MaxWeightKg} kg."];
         }
 
         if (request.DistanceKm is <= 0 or > MaxDistanceKm)
         {
-            errors["distanceKm"] = [$"La distancia debe ser mayor que 0 y menor o igual a {MaxDistanceKm} km."];
+            errors["distanceKm"] = [$"Distance must be greater than 0 and no more than {MaxDistanceKm} km."];
         }
 
         if (errors.Count > 0)

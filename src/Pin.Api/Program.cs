@@ -6,7 +6,6 @@ builder.Services.AddHealthChecks();
 var app = builder.Build();
 
 app.MapHealthChecks("/health");
-app.MapPost("/cotizaciones", CalculateQuote);
 app.MapPost("/quotes", CalculateQuote);
 
 app.Run();

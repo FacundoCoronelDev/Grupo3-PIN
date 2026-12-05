@@ -18,13 +18,11 @@ public class ApiEndpointsTests(WebApplicationFactory<Program> factory) : IClassF
         Assert.Equal("Healthy", await response.Content.ReadAsStringAsync());
     }
 
-    [Theory]
-    [InlineData("/cotizaciones")]
-    [InlineData("/quotes")]
-    public async Task PostQuote_WithValidInput_ReturnsQuote(string path)
+    [Fact]
+    public async Task PostQuote_WithValidInput_ReturnsQuote()
     {
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync(path, new { weightKg = 2.5m, distanceKm = 10m });
+        using var response = await client.PostAsJsonAsync("/quotes", new { weightKg = 2.5m, distanceKm = 10m });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var quote = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -32,17 +30,20 @@ public class ApiEndpointsTests(WebApplicationFactory<Program> factory) : IClassF
         Assert.Equal("ARS", quote.GetProperty("currency").GetString());
     }
 
-    [Fact]
-    public async Task PostQuote_WithInvalidInput_ReturnsBadRequest()
+    [Theory]
+    [InlineData(0, 10, "weightKg", "Weight must be greater than 0 and no more than 1000 kg.")]
+    [InlineData(2, 0, "distanceKm", "Distance must be greater than 0 and no more than 5000 km.")]
+    public async Task PostQuote_WithInvalidInput_ReturnsBadRequest(
+        int weightKg, int distanceKm, string invalidField, string expectedMessage)
     {
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync("/cotizaciones", new { weightKg = 0m, distanceKm = 10m });
+        using var response = await client.PostAsJsonAsync("/quotes", new { weightKg, distanceKm });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(400, problem.GetProperty("status").GetInt32());
-        var weightErrors = problem.GetProperty("errors").GetProperty("weightKg");
-        Assert.Equal(1, weightErrors.GetArrayLength());
+        var fieldErrors = problem.GetProperty("errors").GetProperty(invalidField);
+        Assert.Equal(expectedMessage, Assert.Single(fieldErrors.EnumerateArray()).GetString());
     }
 }
