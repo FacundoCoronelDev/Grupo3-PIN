@@ -44,6 +44,8 @@ Con el [workflow de CI](.github/workflows/ci-cd.yml) automatizamos la restauraci
 
 En los pushes a `main` que pasan la validación, exportamos la imagen probada a un `.tar`. Con el job `publish` cargamos esa imagen, la publicamos en GHCR con el SHA del commit como etiqueta y comprobamos que pueda descargarse por digest. Verificamos el flujo completo para el commit `8ad0e3b` en el [run #5 de `main`](https://github.com/FacundoCoronelDev/Grupo3-PIN/actions/runs/47556521549).
 
+CI acepta las ramas `fix/<nombre>` en los pull requests a `main`.
+
 ### Imagen para despliegue y entrega
 
 Para descargar la imagen verificada, usamos su referencia por digest desde una cuenta con acceso al paquete.
