@@ -30,6 +30,21 @@ public class ApiEndpointsTests(WebApplicationFactory<Program> factory) : IClassF
         Assert.Equal("ARS", quote.GetProperty("currency").GetString());
     }
 
+    [Fact]
+    public async Task GetMetrics_ReturnsPrometheusText()
+    {
+        using var client = factory.CreateClient();
+        using var healthResponse = await client.GetAsync("/health");
+        using var quoteResponse = await client.PostAsJsonAsync("/quotes", new { weightKg = 2.5m, distanceKm = 10m });
+
+        using var response = await client.GetAsync("/metrics");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("http_requests_received_total", body);
+        Assert.Contains("pin_quotes_total{result=\"ok\"}", body);
+    }
+
     [Theory]
     [InlineData(0, 10, "weightKg", "Weight must be greater than 0 and no more than 1000 kg.")]
     [InlineData(2, 0, "distanceKm", "Distance must be greater than 0 and no more than 5000 km.")]
