@@ -40,6 +40,8 @@ Con Docker Compose podemos usar `docker compose up --build -d`, ejecutar las mis
 
 ### Validación y publicación en GitHub Actions
 
+Si el prefijo de la rama queda fuera de la convención, CI detiene el job antes de compilar.
+
 Con el [workflow de CI](.github/workflows/ci-cd.yml) automatizamos la restauración de dependencias, la compilación en Release, las pruebas unitarias, la construcción de la imagen y la comprobación de que `GET /health` responde `200` desde el contenedor. En el [`Dockerfile`](Dockerfile) fijamos las imágenes base por digest y configuramos la API para que se ejecute sin root en el puerto `8080`.
 
 En los pushes a `main` que pasan la validación, exportamos la imagen probada a un `.tar`. Con el job `publish` cargamos esa imagen, la publicamos en GHCR con el SHA del commit como etiqueta y comprobamos que pueda descargarse por digest. Verificamos el flujo completo para el commit `8ad0e3b` en el [run #5 de `main`](https://github.com/FacundoCoronelDev/Grupo3-PIN/actions/runs/47556521549).
