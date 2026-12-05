@@ -55,8 +55,8 @@ jobs:
       - name: Build in Release
         run: dotnet build Grupo3.Pin.slnx --configuration Release --no-restore
 
-      - name: Run unit tests
-        run: dotnet test tests/Pin.Api.UnitTests/Pin.Api.UnitTests.csproj --configuration Release --no-build
+      - name: Run unit and integration tests in parallel
+        run: dotnet test Grupo3.Pin.slnx --configuration Release --no-build -maxcpucount:2
 
       - name: Build the Docker image
         run: |
