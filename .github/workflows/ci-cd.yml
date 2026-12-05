@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    name: Build, tests y validación del contenedor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar el SDK de .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: '10.0.404'
+          skip-lts-prepass: true
+
+      - name: Restaurar dependencias
+        run: |
+          dotnet --version
+          dotnet restore Grupo3.Pin.slnx
+
+      - name: Compilar en Release
+        run: dotnet build Grupo3.Pin.slnx --configuration Release --no-restore
+
+      - name: Ejecutar pruebas unitarias
+        run: dotnet test tests/Pin.Api.UnitTests/Pin.Api.UnitTests.csproj --configuration Release --no-build
+
+      - name: Construir la imagen Docker
+        run: docker build --tag grupo3-pin-api:ci .
+
+      - name: Arrancar el contenedor y verificar GET /health
+        run: |
+          container_id=$(docker run --detach --publish 127.0.0.1::8080 grupo3-pin-api:ci)
+          trap 'docker rm --force "$container_id" >/dev/null' EXIT
+          health_url="http://$(docker port "$container_id" 8080/tcp)/health"
+
+          if status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --connect-timeout 1 --max-time 3 --retry 10 --retry-connrefused \
+            --retry-delay 1 --retry-max-time 20 "$health_url") && [[ "$status" == 200 ]]; then
+            echo "GET /health devolvió HTTP $status."
+          else
+            echo "::error::GET /health falló (HTTP ${status:-000})."
+            docker logs "$container_id"
+            exit 1
+          fi

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Pin.Api/Pin.Api.csproj" />
+  <Project Path="tests/Pin.Api.UnitTests/Pin.Api.UnitTests.csproj" />
+  <Project Path="tests/Pin.Api.IntegrationTests/Pin.Api.IntegrationTests.csproj" />
+</Solution>
