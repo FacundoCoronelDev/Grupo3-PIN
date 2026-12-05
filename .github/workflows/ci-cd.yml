@@ -58,6 +58,9 @@ jobs:
       - name: Run unit tests
         run: dotnet test tests/Pin.Api.UnitTests/Pin.Api.UnitTests.csproj --configuration Release --no-build
 
+      - name: Run integration tests
+        run: dotnet test tests/Pin.Api.IntegrationTests/Pin.Api.IntegrationTests.csproj --configuration Release --no-build
+
       - name: Build the Docker image
         run: |
           docker build --tag grupo3-pin-api:ci \
