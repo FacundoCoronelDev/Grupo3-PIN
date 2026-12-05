@@ -19,6 +19,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Validate pull request branch name
+        if: github.event_name == 'pull_request'
+        env:
+          PR_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$PR_HEAD_REF" in
+            feature/?*|fix/?*|hotfix/?*)
+              echo "Source branch follows the naming convention."
+              ;;
+            *)
+              echo "::error::Name the source branch feature/<name>, fix/<name>, or hotfix/<name>."
+              exit 1
+              ;;
+          esac
+
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
