@@ -25,11 +25,11 @@ jobs:
           PR_HEAD_REF: ${{ github.head_ref }}
         run: |
           case "$PR_HEAD_REF" in
-            feature/?*|fix/?*|hotfix/?*)
+            feature/?*|fix/?*)
               echo "Source branch follows the naming convention."
               ;;
             *)
-              echo "::error::Name the source branch feature/<name>, fix/<name>, or hotfix/<name>."
+              echo "::error::Name the source branch feature/<name> or fix/<name>."
               exit 1
               ;;
           esac
