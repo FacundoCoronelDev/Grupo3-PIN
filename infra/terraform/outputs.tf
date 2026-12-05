@@ -13,3 +13,9 @@ output "urls" {
     for name, port in var.forwarded_ports : name => "http://${var.host_bind_ip}:${port}"
   }
 }
+
+output "grafana_admin_password" {
+  description = "Contraseña del usuario admin de Grafana. Verla con: terraform output -raw grafana_admin_password"
+  value       = random_password.grafana_admin.result
+  sensitive   = true
+}

@@ -4,3 +4,7 @@
 *.tfstate.*
 crash.log
 .cache/
+
+# Variables locales (pueden tener el token de GHCR)
+*.tfvars
+!terraform.tfvars.example

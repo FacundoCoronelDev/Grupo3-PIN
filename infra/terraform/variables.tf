@@ -59,3 +59,28 @@ variable "host_bind_ip" {
   type        = string
   default     = "127.0.0.1"
 }
+
+# --- Despliegue del stack de monitoreo (monitoring.tf) ---
+
+variable "app_image" {
+  description = "Imagen de la app publicada por el CI en GHCR, por ejemplo ghcr.io/facundocoroneldev/grupo3-pin-api:<sha>."
+  type        = string
+
+  validation {
+    condition     = can(regex("^ghcr\\.io/[a-z0-9._/-]+(:[A-Za-z0-9._-]+|@sha256:[a-f0-9]{64})$", var.app_image))
+    error_message = "app_image tiene que ser una imagen de GHCR con tag o digest, en minúsculas (ghcr.io/<dueño>/grupo3-pin-api:<sha>)."
+  }
+}
+
+variable "ghcr_username" {
+  description = "Usuario de GitHub para descargar la imagen si el paquete de GHCR es privado."
+  type        = string
+  default     = ""
+}
+
+variable "ghcr_token" {
+  description = "Token de GitHub con permiso read:packages. Vacío = la imagen es pública y no hace falta login."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

@@ -1,0 +1,9 @@
+# Copiá este archivo como terraform.tfvars y completalo. terraform.tfvars no se sube al repo.
+
+# Imagen que publicó el CI al mergear a main (pestaña Actions > job "Publish to GHCR",
+# o la página del paquete en GitHub). Tiene que incluir el endpoint /metrics.
+app_image = "ghcr.io/facundocoroneldev/grupo3-pin-api:<sha-del-commit>"
+
+# Solo si el paquete de GHCR es privado: usuario de GitHub y un token (classic) con read:packages.
+# ghcr_username = "tu-usuario"
+# ghcr_token    = "ghp_..."
