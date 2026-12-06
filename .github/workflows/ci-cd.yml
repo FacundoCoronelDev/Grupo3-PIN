@@ -139,5 +139,8 @@ jobs:
 
           image_ref="$image@$digest"
           docker pull "$image_ref"
+
+          docker tag "$tag" "$image:latest"
+          docker push "$image:latest"
           printf 'image=%s\n' "$image_ref" >> "$GITHUB_OUTPUT"
           printf 'Published and verified `%s`\n' "$image_ref" >> "$GITHUB_STEP_SUMMARY"
